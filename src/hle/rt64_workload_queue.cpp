@@ -305,7 +305,10 @@ namespace RT64 {
         const bool aspectRatioAdjustment = (abs(workloadConfig.aspectRatioScale - 1.0f) > 1e-6f);
         const bool processProjections = aspectRatioAdjustment || prevFrame.matched|| curFrame.isDebuggerCameraEnabled(*this);
         bool uploadProjections = false;
-        if (processProjections) {
+        // Always run projection processor to populate modViewTransforms/modProjTransforms
+        // vectors that the framebuffer renderer reads unconditionally. Without this,
+        // the first frame (no prevFrame.matched) with geometry crashes on empty vectors.
+        {
             ProjectionProcessor::ProcessParams projParams;
             projParams.worker = ext.workloadGraphicsWorker;
             projParams.workloadQueue = this;
